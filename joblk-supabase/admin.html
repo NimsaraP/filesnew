@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Admin – JOBLK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="config.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0f2744;--navy2:#1a3a5c;--gold:#e8a820;--green:#0b9e6e;
+  --bg:#f0f2f5;--card:#fff;--text:#111827;--muted:#6b7280;
+  --border:#e5e7eb;--red:#dc2626;
+  --sora:'Sora',system-ui,sans-serif;--dm:'DM Sans',system-ui,sans-serif;
+}
+body{font-family:var(--dm);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(232,168,32,.25);}
+
+@keyframes fadeUp  {from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spinIn  {from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes toastIn {from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── LOGIN ── */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy) 0%,#0a1f38 100%);padding:1rem;}
+.login-card{background:#fff;border-radius:18px;padding:clamp(1.75rem,4vw,2.5rem);max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:spinIn .35s ease;}
+.login-logo{background:var(--gold);color:#000;font-family:var(--sora);font-weight:700;font-size:22px;display:inline-block;padding:7px 14px;border-radius:9px;letter-spacing:-1px;margin-bottom:1.5rem;}
+.login-card h2{font-family:var(--sora);font-size:20px;font-weight:700;margin-bottom:.35rem;}
+.login-card p{color:var(--muted);font-size:14px;margin-bottom:1.75rem;}
+.lfield{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-size:15px;outline:none;transition:border-color .2s;margin-bottom:.9rem;display:block;font-family:var(--dm);}
+.lfield:focus{border-color:var(--navy2);}
+.login-err{color:#b91c1c;font-size:13px;margin-bottom:.75rem;display:none;}
+.btn-login{width:100%;background:var(--navy2);color:#fff;border:none;border-radius:10px;padding:12px;font-family:var(--sora);font-size:15px;font-weight:700;cursor:pointer;transition:background .2s;}
+.btn-login:hover{background:var(--navy);}
+.login-hint{font-size:12px;color:var(--muted);margin-top:1rem;}
+
+/* ── ADMIN APP ── */
+#adminApp{display:none;}
+
+/* ── NAV ── */
+nav{background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;height:60px;box-shadow:0 2px 16px rgba(0,0,0,.3);position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:9px;}
+.logo-box{background:var(--gold);color:#000;font-family:var(--sora);font-weight:700;font-size:19px;padding:4px 11px;border-radius:7px;letter-spacing:-1px;}
+.logo-sub{color:rgba(255,255,255,.5);font-size:12px;font-family:var(--sora);}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-badge{background:rgba(232,168,32,.18);color:var(--gold);border:1px solid rgba(232,168,32,.3);font-family:var(--sora);font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;}
+.nav-btn{color:rgba(255,255,255,.75);font-size:13px;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:none;padding:6px 13px;border-radius:20px;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--dm);}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:#fff;}
+
+/* ── WRAP ── */
+.wrap{max-width:960px;margin:0 auto;padding:1.75rem 1.5rem 4rem;}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.85rem;margin-bottom:1.75rem;}
+.stat-card{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:1.1rem;text-align:center;animation:fadeUp .3s ease both;}
+.stat-ico{font-size:22px;margin-bottom:4px;}
+.stat-num{font-family:var(--sora);font-size:26px;font-weight:700;color:var(--navy2);}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-family:var(--sora);font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:1.1rem;}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── FORM CARD ── */
+.form-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:clamp(1.25rem,3vw,2rem);margin-bottom:2rem;animation:fadeUp .35s ease both;animation-delay:100ms;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.form-full{margin-bottom:1rem;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:13px;font-weight:500;}
+.req{color:var(--red);}
+.finput,.fselect,.ftextarea{border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;font-size:14px;outline:none;transition:border-color .2s;background:#fff;color:var(--text);width:100%;font-family:var(--dm);}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--navy2);}
+.ftextarea{resize:vertical;min-height:86px;}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:2px;}
+.char-warn{color:var(--red);}
+
+/* ── IMAGE UPLOAD ── */
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:1.75rem 1rem;text-align:center;cursor:pointer;background:var(--bg);transition:all .2s;position:relative;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--navy2);background:#edf2fa;}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-ico{font-size:28px;margin-bottom:6px;}
+.upload-txt{font-size:14px;color:var(--muted);}
+.upload-txt strong{color:var(--navy2);}
+#imgPreview{width:100%;max-height:220px;object-fit:cover;border-radius:9px;border:1px solid var(--border);margin-top:.75rem;display:none;}
+#imgClearBtn{display:none;margin-top:.5rem;background:none;border:1px solid var(--border);border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;color:#b91c1c;font-family:var(--dm);}
+
+/* ── PROGRESS BAR ── */
+.upload-progress{height:4px;background:#e5e7eb;border-radius:2px;margin-top:.5rem;overflow:hidden;display:none;}
+.upload-progress-bar{height:100%;background:var(--navy2);border-radius:2px;transition:width .3s;}
+
+/* ── FORM BUTTONS ── */
+.btn-row{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap;}
+.btn-primary{background:var(--navy2);color:#fff;border:none;border-radius:9px;padding:11px 26px;font-family:var(--sora);font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary:hover{background:var(--navy);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+.btn-secondary{background:none;border:1.5px solid var(--border);color:var(--text);border-radius:9px;padding:11px 22px;font-size:14px;cursor:pointer;transition:background .2s;font-family:var(--dm);}
+.btn-secondary:hover{background:var(--bg);}
+
+/* ── POST ROWS ── */
+.posts-list{display:flex;flex-direction:column;gap:.7rem;}
+.post-row{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:.9rem 1rem;display:flex;align-items:center;gap:.9rem;transition:box-shadow .2s;animation:fadeUp .3s ease both;}
+.post-row:hover{box-shadow:0 3px 14px rgba(0,0,0,.07);}
+.post-row.hidden-post{opacity:.5;}
+.post-thumb{width:56px;height:56px;border-radius:9px;background:var(--bg);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;}
+.post-thumb img{width:100%;height:100%;object-fit:cover;}
+.post-info{flex:1;min-width:0;}
+.post-title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+.hidden-badge{font-size:10px;background:#f3f4f6;color:#6b7280;border:1px solid var(--border);padding:1px 7px;border-radius:4px;font-weight:600;flex-shrink:0;}
+.post-meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.cat-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;font-family:var(--sora);}
+.c-gov{background:#dbeafe;color:#1d4ed8;} .c-it{background:#f3e8ff;color:#7c3aed;}
+.c-fin{background:#fef9c3;color:#854d0e;} .c-hea{background:#dcfce7;color:#15803d;}
+.c-pri{background:#f0fdf4;color:#166534;} .c-oth{background:#f9fafb;color:#374151;}
+.post-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;}
+.act-btn{border:1px solid var(--border);background:var(--bg);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;transition:all .18s;color:var(--muted);display:inline-flex;align-items:center;gap:3px;font-family:var(--dm);}
+.act-btn:hover{background:#e5e7eb;}
+.act-del{background:#fee2e2;border-color:#fca5a5;color:#b91c1c;}
+.act-del:hover{background:#fca5a5;}
+.act-hide{background:#fef9c3;border-color:#fde047;color:#854d0e;}
+.act-hide:hover{background:#fde68a;}
+.act-show{background:#dcfce7;border-color:#86efac;color:#166534;}
+.act-show:hover{background:#bbf7d0;}
+.no-posts{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.no-posts-ico{font-size:40px;margin-bottom:.75rem;}
+
+/* ── LOADING SPINNER ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:clamp(1.5rem,4vw,2rem);animation:spinIn .25s ease;}
+.modal h2{font-family:var(--sora);font-size:18px;font-weight:700;margin-bottom:.5rem;}
+.modal p{color:var(--muted);font-size:14px;margin-bottom:1.75rem;line-height:1.6;}
+.modal-btns{display:flex;gap:.75rem;justify-content:flex-end;}
+.btn-danger{background:var(--red);color:#fff;border:none;border-radius:8px;padding:10px 20px;font-family:var(--sora);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.btn-danger:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.25);pointer-events:none;animation:toastIn .3s ease;white-space:nowrap;}
+
+/* ── MOBILE ── */
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.post-actions{width:100%;}.logo-sub,.nav-badge{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN ════════ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">JOB<span style="opacity:.5">LK</span></div>
+    <h2>Admin Sign In</h2>
+    <p>Enter your credentials to manage JOBLK posts</p>
+    <input class="lfield" type="text"     id="lUser" placeholder="Username" autocomplete="username"/>
+    <input class="lfield" type="password" id="lPass" placeholder="Password" autocomplete="current-password"/>
+    <div class="login-err" id="loginErr">Incorrect username or password.</div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <p class="login-hint">Default: admin / joblk2026</p>
+  </div>
+</div>
+
+<!-- ════════ ADMIN APP ════════ -->
+<div id="adminApp">
+  <nav>
+    <div class="nav-logo">
+      <span class="logo-box">JOB<span style="opacity:.5">LK</span></span>
+      <span class="logo-sub">Admin Panel</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-badge">⬡ Admin</span>
+      <a class="nav-btn" href="index.html" target="_blank">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Site
+      </a>
+      <button class="nav-btn" onclick="doLogout()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card" style="animation-delay:0ms"><div class="stat-ico">📋</div><div class="stat-num" id="sTotal">—</div><div class="stat-lbl">Total Posts</div></div>
+      <div class="stat-card" style="animation-delay:60ms"><div class="stat-ico">✨</div><div class="stat-num" id="sNew">—</div><div class="stat-lbl">New Badge</div></div>
+      <div class="stat-card" style="animation-delay:120ms"><div class="stat-ico">🔥</div><div class="stat-num" id="sHot">—</div><div class="stat-lbl">Hot Badge</div></div>
+      <div class="stat-card" style="animation-delay:180ms"><div class="stat-ico">🏛️</div><div class="stat-num" id="sGov">—</div><div class="stat-lbl">Government</div></div>
+    </div>
+
+    <!-- ADD FORM -->
+    <div class="sec-title">Add New Job Post</div>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="fg">
+          <label>Job Title <span class="req">*</span></label>
+          <input class="finput" id="fTitle" type="text" placeholder="e.g. Software Engineer" maxlength="80" oninput="cc(this,'ccTitle',80)"/>
+          <div class="char-count" id="ccTitle">0 / 80</div>
+        </div>
+        <div class="fg">
+          <label>Company Name <span class="req">*</span></label>
+          <input class="finput" id="fCompany" type="text" placeholder="e.g. Ceylon Electricity Board"/>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fg">
+          <label>Category</label>
+          <select class="fselect" id="fCategory">
+            <option value="Government">Government</option>
+            <option value="Private">Private</option>
+            <option value="IT">IT</option>
+            <option value="Finance">Finance</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Badge</label>
+          <select class="fselect" id="fBadge">
+            <option value="new">✦ New</option>
+            <option value="hot">🔥 Hot</option>
+            <option value="gov">🏛 Govt</option>
+            <option value="">None</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fg">
+          <label>Location</label>
+          <input class="finput" id="fLocation" type="text" placeholder="e.g. Colombo, Kandy, Islandwide"/>
+        </div>
+        <div class="fg">
+          <label>Application Deadline</label>
+          <input class="finput" id="fDeadline" type="date"/>
+        </div>
+      </div>
+
+      <div class="form-full fg">
+        <label>Short Description <span class="req">*</span></label>
+        <textarea class="ftextarea" id="fDesc" placeholder="Brief overview of the role and key requirements…" maxlength="220" oninput="cc(this,'ccDesc',220)"></textarea>
+        <div class="char-count" id="ccDesc">0 / 220</div>
+      </div>
+
+      <div class="form-full fg">
+        <label>Official Apply Link <span class="req">*</span></label>
+        <input class="finput" id="fLink" type="url" placeholder="https://company.lk/careers/apply"/>
+      </div>
+
+      <div class="form-full fg">
+        <label>Post Image <span style="color:var(--muted);font-weight:400">(optional – uploads to Supabase Storage)</span></label>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" accept="image/*" id="imgInput" onchange="handleImg(this)"/>
+          <div class="upload-ico">🖼️</div>
+          <div class="upload-txt"><strong>Click to upload</strong> or drag &amp; drop<br><span style="font-size:12px">PNG, JPG, WEBP — max 5 MB</span></div>
+        </div>
+        <div class="upload-progress" id="uploadProgress"><div class="upload-progress-bar" id="uploadBar" style="width:0%"></div></div>
+        <img id="imgPreview" alt="Preview"/>
+        <button id="imgClearBtn" onclick="clearImg()">✕ Remove image</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="clearForm()">Clear form</button>
+        <button class="btn-primary" id="publishBtn" onclick="publish()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Publish Job Post
+        </button>
+      </div>
+    </div>
+
+    <!-- POSTS LIST -->
+    <div class="sec-title">Published Posts (<span id="postCount">—</span>)</div>
+    <div class="posts-list" id="postsList"><div class="no-posts"><div class="no-posts-ico">⏳</div><p>Loading posts…</p></div></div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <h2>Delete this post?</h2>
+    <p id="modalMsg"></p>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-danger" id="modalOk">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   SUPABASE API
+═══════════════════════════════════ */
+const SB = {
+  h(extra={}) {
+    return {
+      'apikey':        SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type':  'application/json',
+      'Prefer':        'return=representation',
+      ...extra,
+    };
+  },
+  url(path) { return SUPABASE_URL + '/rest/v1/' + path; },
+  storageUrl(path) { return SUPABASE_URL + '/storage/v1/object/job-images/' + path; },
+  storagePubUrl(path) { return SUPABASE_URL + '/storage/v1/object/public/job-images/' + path; },
+
+  /* READ all jobs (admin sees all including hidden) */
+  async getAll() {
+    const r = await fetch(this.url('jobs?order=created_at.desc&select=*'), { headers: this.h() });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+
+  /* CREATE */
+  async insert(data) {
+    const r = await fetch(this.url('jobs'), { method:'POST', headers: this.h(), body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(await r.text());
+    const arr = await r.json();
+    return arr[0];
+  },
+
+  /* UPDATE */
+  async update(id, data) {
+    const r = await fetch(this.url('jobs?id=eq.'+id), { method:'PATCH', headers: this.h(), body: JSON.stringify(data) });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+
+  /* DELETE */
+  async del(id) {
+    const r = await fetch(this.url('jobs?id=eq.'+id), { method:'DELETE', headers: this.h({'Prefer':'return=minimal'}) });
+    if (!r.ok) throw new Error(await r.text());
+  },
+
+  /* UPLOAD IMAGE to Supabase Storage */
+  async uploadImage(file, onProgress) {
+    const ext  = file.name.split('.').pop() || 'jpg';
+    const path = Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', this.storageUrl(path));
+      xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_ANON_KEY);
+      xhr.setRequestHeader('Content-Type', file.type);
+      xhr.setRequestHeader('x-upsert', 'false');
+
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100));
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve(this.storagePubUrl(path));
+        else reject(new Error('Upload failed: ' + xhr.status + ' ' + xhr.responseText));
+      };
+      xhr.onerror = () => reject(new Error('Upload network error'));
+      xhr.send(file);
+    });
+  },
+
+  /* DELETE IMAGE from storage */
+  async deleteImage(imageUrl) {
+    try {
+      const marker = '/object/public/job-images/';
+      const idx = imageUrl.indexOf(marker);
+      if (idx === -1) return;
+      const path = imageUrl.slice(idx + marker.length);
+      await fetch(SUPABASE_URL + '/storage/v1/object/job-images/' + path, {
+        method: 'DELETE',
+        headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
+      });
+    } catch(e) { console.warn('Image delete failed:', e); }
+  },
+};
+
+/* ═══════════════════════════════════
+   AUTH
+═══════════════════════════════════ */
+function doLogin() {
+  const u = document.getElementById('lUser').value.trim();
+  const p = document.getElementById('lPass').value;
+  if (u === 'admin' && p === ADMIN_PASSWORD) {
+    sessionStorage.setItem('joblk_auth', '1');
+    document.getElementById('loginErr').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminApp').style.display    = 'block';
+    loadPosts();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('lPass').value = '';
+    document.getElementById('lPass').focus();
+  }
+}
+function doLogout() { sessionStorage.removeItem('joblk_auth'); location.reload(); }
+document.getElementById('lPass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('lUser').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('lPass').focus(); });
+
+if (sessionStorage.getItem('joblk_auth') === '1') {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminApp').style.display    = 'block';
+  loadPosts();
+}
+
+/* ═══════════════════════════════════
+   RENDER POSTS
+═══════════════════════════════════ */
+const EMOJI = { IT:'💻', Finance:'🏦', Healthcare:'🏥', Government:'🏛️', Private:'🏢', Other:'💼' };
+const CATCLS = { Government:'c-gov', IT:'c-it', Finance:'c-fin', Healthcare:'c-hea', Private:'c-pri', Other:'c-oth' };
+
+let allPosts = [];
+
+function renderStats() {
+  document.getElementById('sTotal').textContent = allPosts.length;
+  document.getElementById('sNew').textContent   = allPosts.filter(j=>j.badge==='new').length;
+  document.getElementById('sHot').textContent   = allPosts.filter(j=>j.badge==='hot').length;
+  document.getElementById('sGov').textContent   = allPosts.filter(j=>j.category==='Government').length;
+  document.getElementById('postCount').textContent = allPosts.length;
+}
+
+function renderList() {
+  renderStats();
+  const el = document.getElementById('postsList');
+  if (!allPosts.length) {
+    el.innerHTML = `<div class="no-posts"><div class="no-posts-ico">📭</div><p>No posts yet. Add your first job above!</p></div>`;
+    return;
+  }
+  el.innerHTML = allPosts.map((j, i) => `
+    <div class="post-row${j.is_active ? '' : ' hidden-post'}" id="row_${j.id}" style="animation-delay:${i*35}ms">
+      <div class="post-thumb">
+        ${j.image_url ? `<img src="${esc(j.image_url)}" alt=""/>` : `<span>${j.emoji||'💼'}</span>`}
+      </div>
+      <div class="post-info">
+        <div class="post-title">
+          ${esc(j.title)}
+          ${!j.is_active ? '<span class="hidden-badge">HIDDEN</span>' : ''}
+        </div>
+        <div class="post-meta">
+          <span>${esc(j.company)}</span>
+          <span class="cat-tag ${CATCLS[j.category]||'c-oth'}">${esc(j.category)}</span>
+          ${j.deadline ? `<span>📅 ${j.deadline}</span>` : ''}
+          ${j.location ? `<span>📍 ${esc(j.location)}</span>` : ''}
+        </div>
+      </div>
+      <div class="post-actions">
+        <button class="act-btn" onclick="copyLink('${esc(j.apply_link)}')">🔗 Copy</button>
+        <button class="act-btn ${j.is_active ? 'act-hide' : 'act-show'}" onclick="toggleActive(${j.id}, ${j.is_active})">
+          ${j.is_active ? '👁 Hide' : '✓ Show'}
+        </button>
+        <button class="act-btn act-del" onclick="confirmDelete(${j.id}, '${esc(j.title).replace(/'/g,"\\'")}', '${esc(j.image_url||'')}')">🗑 Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function loadPosts() {
+  try {
+    allPosts = await SB.getAll();
+    renderList();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('postsList').innerHTML = `<div class="no-posts"><div class="no-posts-ico">📡</div><p>Could not load posts. Check your config.js settings.</p></div>`;
+    showToast('Database connection error');
+  }
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════════════════════════════
+   IMAGE UPLOAD
+═══════════════════════════════════ */
+let imgFile = null;
+
+function handleImg(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Please select an image file.'); return; }
+  if (file.size > 5*1024*1024)         { showToast('Image too large (max 5 MB).');   return; }
+  imgFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const p = document.getElementById('imgPreview');
+    p.src = e.target.result; p.style.display = 'block';
+    document.getElementById('imgClearBtn').style.display = 'inline-block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImg() {
+  imgFile = null;
+  const p = document.getElementById('imgPreview');
+  p.src = ''; p.style.display = 'none';
+  document.getElementById('imgClearBtn').style.display = 'none';
+  document.getElementById('imgInput').value = '';
+  document.getElementById('uploadProgress').style.display = 'none';
+  document.getElementById('uploadBar').style.width = '0%';
+}
+
+// Drag & drop
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) {
+    imgFile = f;
+    handleImg({ files: [f] });
+  }
+});
+
+/* ═══════════════════════════════════
+   CHAR COUNT
+═══════════════════════════════════ */
+function cc(el, spanId, max) {
+  const n  = el.value.length;
+  const sp = document.getElementById(spanId);
+  sp.textContent = n + ' / ' + max;
+  sp.className   = 'char-count' + (n > max * 0.88 ? ' char-warn' : '');
+}
+
+/* ═══════════════════════════════════
+   PUBLISH
+═══════════════════════════════════ */
+async function publish() {
+  const title   = document.getElementById('fTitle').value.trim();
+  const company = document.getElementById('fCompany').value.trim();
+  const desc    = document.getElementById('fDesc').value.trim();
+  const link    = document.getElementById('fLink').value.trim();
+
+  if (!title || !company || !desc || !link) { showToast('Please fill in all required (*) fields.'); return; }
+  if (!link.startsWith('http'))             { showToast('Apply link must start with http:// or https://'); return; }
+
+  const btn = document.getElementById('publishBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Publishing…';
+
+  try {
+    let image_url = '';
+
+    // Upload image to Supabase Storage if selected
+    if (imgFile) {
+      const prog = document.getElementById('uploadProgress');
+      const bar  = document.getElementById('uploadBar');
+      prog.style.display = 'block';
+      image_url = await SB.uploadImage(imgFile, pct => { bar.style.width = pct + '%'; });
+      prog.style.display = 'none';
+    }
+
+    const cat = document.getElementById('fCategory').value;
+    const newJob = await SB.insert({
+      title, company,
+      category:    cat,
+      badge:       document.getElementById('fBadge').value,
+      location:    document.getElementById('fLocation').value.trim(),
+      deadline:    document.getElementById('fDeadline').value || null,
+      description: desc,
+      apply_link:  link,
+      image_url,
+      emoji:       EMOJI[cat] || '💼',
+      is_active:   true,
+    });
+
+    allPosts.unshift(newJob);
+    clearForm();
+    renderList();
+    showToast('✅ Job post published to Supabase!');
+    document.getElementById('postsList').scrollIntoView({ behavior:'smooth', block:'start' });
+  } catch(e) {
+    console.error(e);
+    showToast('Publish failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Publish Job Post';
+  }
+}
+
+function clearForm() {
+  ['fTitle','fCompany','fLocation','fLink'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('fDesc').value='';
+  document.getElementById('fDeadline').value='';
+  document.getElementById('fCategory').value='Government';
+  document.getElementById('fBadge').value='new';
+  document.getElementById('ccTitle').textContent='0 / 80';
+  document.getElementById('ccDesc').textContent='0 / 220';
+  clearImg();
+}
+
+/* ═══════════════════════════════════
+   TOGGLE ACTIVE
+═══════════════════════════════════ */
+async function toggleActive(id, currentActive) {
+  try {
+    await SB.update(id, { is_active: !currentActive });
+    const j = allPosts.find(x => x.id === id);
+    if (j) j.is_active = !currentActive;
+    renderList();
+    showToast(!currentActive ? '✅ Post is now live!' : '👁 Post hidden from public.');
+  } catch(e) {
+    showToast('Failed: ' + e.message);
+  }
+}
+
+/* ═══════════════════════════════════
+   DELETE
+═══════════════════════════════════ */
+let _delId=null, _delImg='';
+
+function confirmDelete(id, title, imgUrl) {
+  _delId = id; _delImg = imgUrl;
+  document.getElementById('modalMsg').textContent = `"${title}" will be permanently removed from Supabase and cannot be recovered.`;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modalOk').onclick = doDelete;
+}
+
+async function doDelete() {
+  if (!_delId) return;
+  const btn = document.getElementById('modalOk');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Deleting…';
+  try {
+    await SB.del(_delId);
+    if (_delImg) await SB.deleteImage(_delImg);
+    allPosts = allPosts.filter(j => j.id !== _delId);
+    closeModal();
+    renderList();
+    showToast('Post deleted from Supabase.');
+  } catch(e) {
+    showToast('Delete failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg> Delete';
+    _delId = null; _delImg = '';
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  _delId = null; _delImg = '';
+}
+document.getElementById('modal').addEventListener('click', e => { if(e.target===document.getElementById('modal')) closeModal(); });
+
+/* ═══════════════════════════════════
+   COPY LINK
+═══════════════════════════════════ */
+function copyLink(link) {
+  navigator.clipboard.writeText(link)
+    .then(() => showToast('Apply link copied!'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = link; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+      showToast('Apply link copied!');
+    });
+}
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+let _tt;
+function showToast(msg) {
+  document.querySelectorAll('.toast').forEach(el => el.remove());
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el);
+  clearTimeout(_tt); _tt=setTimeout(()=>el.remove(), 3200);
+}
+</script>
+</body>
+</html>

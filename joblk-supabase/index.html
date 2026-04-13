@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Daily job updates from Sri Lanka's top companies and government institutions."/>
+<title>JOBLK – Sri Lanka's Latest Job Updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="config.js"></script>
+<style>
+/* ── RESET & TOKENS ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0f2744; --navy2:#1a3a5c; --gold:#e8a820; --green:#0b9e6e;
+  --bg:#f0f2f5; --card:#fff; --text:#111827; --muted:#6b7280;
+  --border:#e5e7eb; --red:#dc2626;
+  --sora:'Sora',system-ui,sans-serif; --dm:'DM Sans',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--dm);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;}
+::selection{background:rgba(232,168,32,.25);color:var(--navy);}
+img{display:block;max-width:100%;}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp  {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer {0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+@keyframes toastIn {from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.fade-up{animation:fadeUp .4s ease both;}
+
+/* ── NAV ── */
+nav{
+  background:var(--navy);position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;height:60px;
+  box-shadow:0 2px 16px rgba(0,0,0,.3);
+}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;}
+.logo-box{background:var(--gold);color:#000;font-family:var(--sora);font-weight:700;font-size:19px;padding:4px 11px;border-radius:7px;letter-spacing:-1px;}
+.logo-sub{color:rgba(255,255,255,.5);font-size:12px;font-family:var(--sora);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.job-counter{background:rgba(232,168,32,.18);color:var(--gold);border:1px solid rgba(232,168,32,.3);font-family:var(--sora);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;}
+
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(150deg,var(--navy) 0%,#0a1f38 60%,#0c2d1e 100%);
+  color:#fff;padding:clamp(2.5rem,6vw,4.5rem) 1.5rem clamp(2rem,4vw,3.5rem);
+  text-align:center;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.hero-inner{position:relative;max-width:600px;margin:0 auto;}
+.hero-badge{display:inline-block;background:rgba(232,168,32,.15);border:1px solid rgba(232,168,32,.35);color:var(--gold);font-size:12px;font-weight:500;letter-spacing:.5px;padding:5px 14px;border-radius:20px;margin-bottom:1.25rem;font-family:var(--sora);}
+.hero h1{font-family:var(--sora);font-size:clamp(26px,6vw,46px);font-weight:700;line-height:1.15;margin-bottom:1rem;}
+.hero h1 em{color:var(--gold);font-style:normal;}
+.hero p{color:rgba(255,255,255,.7);font-size:15px;max-width:440px;margin:0 auto 2rem;line-height:1.65;}
+.stats-bar{display:flex;justify-content:center;gap:clamp(1.5rem,4vw,3rem);flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);padding-top:1.75rem;}
+.stat-n{font-family:var(--sora);font-size:clamp(20px,3vw,26px);font-weight:700;color:var(--gold);}
+.stat-l{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:.8rem 1.5rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+  position:sticky;top:60px;z-index:90;
+}
+.search-wrap{position:relative;flex:1;min-width:160px;max-width:280px;}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;}
+.search-input{width:100%;border:1px solid var(--border);border-radius:22px;padding:8px 14px 8px 33px;font-family:var(--dm);font-size:14px;outline:none;background:var(--bg);color:var(--text);transition:border-color .2s;}
+.search-input:focus{border-color:var(--navy2);background:#fff;}
+.filter-label{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;}
+.chip{background:none;border:1px solid var(--border);color:var(--muted);font-family:var(--dm);font-size:13px;padding:5px 13px;border-radius:20px;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.chip:hover{border-color:var(--navy2);color:var(--navy2);}
+.chip.on{background:var(--navy2);border-color:var(--navy2);color:#fff;}
+.sort-sel{margin-left:auto;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-family:var(--dm);font-size:13px;color:var(--muted);outline:none;cursor:pointer;background:#fff;}
+
+/* ── SECTION HEAD ── */
+.section-head{max-width:1200px;margin:1.5rem auto 0;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;}
+.section-head h2{font-family:var(--sora);font-size:16px;font-weight:700;}
+.result-info{font-size:13px;color:var(--muted);}
+
+/* ── GRID ── */
+.jobs-grid{max-width:1200px;margin:1rem auto 3rem;padding:0 1.5rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.1rem;}
+
+/* ── CARD ── */
+.job-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s;animation:fadeUp .4s ease both;}
+.job-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.11);}
+.card-thumb{width:100%;height:164px;position:relative;overflow:hidden;background:linear-gradient(135deg,#e8ecf0,#d0d7e0);display:flex;align-items:center;justify-content:center;font-size:52px;flex-shrink:0;}
+.card-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.card-badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:var(--sora);letter-spacing:.3px;}
+.b-new{background:#dcfce7;color:#15803d;}
+.b-hot{background:#fee2e2;color:#b91c1c;}
+.b-gov{background:#dbeafe;color:#1d4ed8;}
+.card-body{padding:1rem 1rem .7rem;flex:1;display:flex;flex-direction:column;gap:4px;}
+.card-co{font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+.card-title{font-family:var(--sora);font-size:15px;font-weight:700;line-height:1.3;}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.55;flex:1;margin-top:3px;}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;}
+.tag{font-size:11px;background:var(--bg);color:var(--muted);padding:3px 9px;border-radius:5px;}
+.card-foot{padding:.7rem 1rem 1rem;display:flex;gap:8px;border-top:1px solid var(--bg);}
+.btn-apply{flex:1;background:var(--navy2);color:#fff;border:none;border-radius:8px;padding:10px 0;font-family:var(--sora);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-apply:hover{background:var(--navy);}
+.btn-share{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--muted);transition:background .2s;font-size:15px;line-height:1;}
+.btn-share:hover{background:#e5e7eb;}
+
+/* ── SKELETON ── */
+.sk{background:#eaecef;border-radius:5px;position:relative;overflow:hidden;}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.7) 50%,transparent 100%);animation:shimmer 1.4s infinite;}
+.skeleton-card{background:var(--card);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.sk-thumb{width:100%;height:164px;border-radius:0;}
+.sk-body{padding:1rem;display:flex;flex-direction:column;gap:8px;}
+
+/* ── EMPTY / ERROR ── */
+.empty{grid-column:1/-1;text-align:center;padding:5rem 1rem;color:var(--muted);}
+.empty-ico{font-size:52px;margin-bottom:1rem;}
+.empty h3{font-family:var(--sora);font-size:18px;font-weight:700;color:var(--text);margin-bottom:.5rem;}
+
+/* ── CONNECTION BANNER ── */
+.conn-banner{background:#fef9c3;border-bottom:2px solid #fde047;color:#854d0e;padding:.75rem 1.5rem;text-align:center;font-size:13px;display:none;}
+.conn-banner.show{display:block;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-size:14px;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.25);pointer-events:none;animation:toastIn .3s ease;white-space:nowrap;}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);color:rgba(255,255,255,.6);text-align:center;padding:2rem 1.5rem;font-size:13px;line-height:1.8;margin-top:3rem;}
+footer strong{color:#fff;font-family:var(--sora);}
+
+/* ── MOBILE ── */
+@media(max-width:600px){.filter-label{display:none;}.sort-sel{margin-left:0;width:100%;}.logo-sub{display:none;}}
+@media(max-width:400px){.jobs-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- CONNECTION WARNING BANNER -->
+<div class="conn-banner" id="connBanner">
+  ⚠️ Could not connect to database. Please check your <code>config.js</code> settings.
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="index.html">
+    <span class="logo-box">JOB<span style="opacity:.5">LK</span></span>
+    <span class="logo-sub">Sri Lanka Jobs</span>
+  </a>
+  <div class="nav-right">
+    <span class="job-counter" id="navCount">— Jobs</span>
+    
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">🇱🇰 Updated Daily</div>
+    <h1>Find Your Next Job<br>in <em>Sri Lanka</em></h1>
+    <p>We curate the latest openings from government institutions and top private companies. One click goes directly to the official application page.</p>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-n" id="heroCount">—</div><div class="stat-l">Active Posts</div></div>
+      <div class="stat"><div class="stat-n">Free</div><div class="stat-l">To Apply</div></div>
+      <div class="stat"><div class="stat-n">Direct</div><div class="stat-l">Official Links</div></div>
+      <div class="stat"><div class="stat-n">Daily</div><div class="stat-l">New Updates</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" id="searchInput" type="search" placeholder="Search jobs or companies…"/>
+  </div>
+  <span class="filter-label">Filter:</span>
+  <button class="chip on" data-cat="All">All</button>
+  <button class="chip" data-cat="Government">Government</button>
+  <button class="chip" data-cat="Private">Private</button>
+  <button class="chip" data-cat="IT">IT</button>
+  <button class="chip" data-cat="Finance">Finance</button>
+  <button class="chip" data-cat="Healthcare">Healthcare</button>
+  <select class="sort-sel" id="sortSel">
+    <option value="newest">Newest first</option>
+    <option value="deadline">By deadline</option>
+    <option value="alpha">A – Z</option>
+  </select>
+</div>
+
+<!-- SECTION HEAD -->
+<div class="section-head">
+  <h2>Latest Openings</h2>
+  <span class="result-info" id="resultInfo"></span>
+</div>
+
+<!-- SKELETON -->
+<div class="jobs-grid" id="skeleton">
+  <div class="skeleton-card"><div class="sk sk-thumb"></div><div class="sk-body"><div class="sk" style="height:10px;width:40%"></div><div class="sk" style="height:15px;width:80%"></div><div class="sk" style="height:11px"></div><div class="sk" style="height:11px;width:65%"></div><div style="display:flex;gap:6px;margin-top:4px"><div class="sk" style="height:20px;width:70px"></div><div class="sk" style="height:20px;width:90px"></div></div><div class="sk" style="height:38px;margin-top:8px;border-radius:8px"></div></div></div>
+  <div class="skeleton-card"><div class="sk sk-thumb"></div><div class="sk-body"><div class="sk" style="height:10px;width:35%"></div><div class="sk" style="height:15px;width:75%"></div><div class="sk" style="height:11px"></div><div class="sk" style="height:11px;width:55%"></div><div style="display:flex;gap:6px;margin-top:4px"><div class="sk" style="height:20px;width:80px"></div><div class="sk" style="height:20px;width:70px"></div></div><div class="sk" style="height:38px;margin-top:8px;border-radius:8px"></div></div></div>
+  <div class="skeleton-card"><div class="sk sk-thumb"></div><div class="sk-body"><div class="sk" style="height:10px;width:50%"></div><div class="sk" style="height:15px;width:85%"></div><div class="sk" style="height:11px"></div><div class="sk" style="height:11px;width:70%"></div><div style="display:flex;gap:6px;margin-top:4px"><div class="sk" style="height:20px;width:65px"></div><div class="sk" style="height:20px;width:85px"></div></div><div class="sk" style="height:38px;margin-top:8px;border-radius:8px"></div></div></div>
+</div>
+
+<!-- JOBS GRID -->
+<div class="jobs-grid" id="jobsGrid" style="display:none"></div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>JOBLK.lk</strong> — Sri Lanka's Daily Job Update Hub<br>
+  All "Apply Now" links redirect to the <strong>official company page</strong>. We do not collect personal data.<br>
+  <span style="font-size:11px;opacity:.5;">© 2026 JOBLK · Built for Sri Lanka 🇱🇰</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════
+   SUPABASE API  (pure fetch, no SDK needed)
+═══════════════════════════════════════════════ */
+const API = {
+  headers() {
+    return {
+      'apikey':        SUPABASE_ANON_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+      'Content-Type':  'application/json',
+      'Prefer':        'return=representation',
+    };
+  },
+  url(path) { return SUPABASE_URL + '/rest/v1/' + path; },
+
+  async fetchJobs() {
+    const r = await fetch(
+      this.url('jobs?is_active=eq.true&order=created_at.desc&select=*'),
+      { headers: this.headers() }
+    );
+    if (!r.ok) throw new Error('Fetch failed: ' + r.status);
+    return r.json();
+  },
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let allJobs      = [];
+let activeFilter = 'All';
+
+/* ═══════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════ */
+function fmtDate(d) {
+  if (!d) return '';
+  try { return new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); }
+  catch(e) { return d; }
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+  const q    = document.getElementById('searchInput').value.toLowerCase().trim();
+  const sort = document.getElementById('sortSel').value;
+
+  let list = allJobs.filter(j => {
+    const mf = activeFilter === 'All' || j.category === activeFilter;
+    const mq = !q || [j.title, j.company, j.description, j.location].join(' ').toLowerCase().includes(q);
+    return mf && mq;
+  });
+
+  if (sort === 'deadline') list.sort((a,b) => new Date(a.deadline||'9999') - new Date(b.deadline||'9999'));
+  else if (sort === 'alpha') list.sort((a,b) => a.title.localeCompare(b.title));
+
+  document.getElementById('heroCount').textContent = allJobs.length;
+  document.getElementById('navCount').textContent  = allJobs.length + (allJobs.length===1?' Job':' Jobs');
+  document.getElementById('resultInfo').textContent = list.length + ' of ' + allJobs.length + ' posts';
+
+  const grid = document.getElementById('jobsGrid');
+  document.getElementById('skeleton').style.display = 'none';
+  grid.style.display = 'grid';
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty"><div class="empty-ico">🔍</div><h3>No results found</h3><p>Try adjusting your search or category filter.</p></div>`;
+    return;
+  }
+
+  const BADGE = {
+    new: '<span class="card-badge b-new">✦ New</span>',
+    hot: '<span class="card-badge b-hot">🔥 Hot</span>',
+    gov: '<span class="card-badge b-gov">🏛 Govt</span>',
+  };
+
+  grid.innerHTML = list.map((j, i) => `
+    <article class="job-card" style="animation-delay:${Math.min(i,8)*55}ms">
+      <div class="card-thumb">
+        ${j.image_url ? `<img src="${esc(j.image_url)}" alt="${esc(j.title)}" loading="lazy"/>` : `<span>${j.emoji||'💼'}</span>`}
+        ${BADGE[j.badge]||''}
+      </div>
+      <div class="card-body">
+        <div class="card-co">${esc(j.company)}</div>
+        <div class="card-title">${esc(j.title)}</div>
+        <div class="card-desc">${esc(j.description)}</div>
+        <div class="card-tags">
+          ${j.category ? `<span class="tag">${esc(j.category)}</span>` : ''}
+          ${j.location  ? `<span class="tag">📍 ${esc(j.location)}</span>` : ''}
+          ${j.deadline  ? `<span class="tag">📅 ${fmtDate(j.deadline)}</span>` : ''}
+        </div>
+      </div>
+      <div class="card-foot">
+        <button class="btn-apply" onclick="applyNow('${encodeURIComponent(j.apply_link)}')">Apply Now →</button>
+        <button class="btn-share" title="Share" onclick="shareJob('${esc(j.title)}')">🔗</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   ACTIONS
+═══════════════════════════════════════════════ */
+function applyNow(enc) {
+  const url = decodeURIComponent(enc);
+  if (!url || url === '#') { showToast('No apply link set.'); return; }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+function shareJob(title) {
+  if (navigator.share) navigator.share({ title: 'JOBLK – ' + title, url: window.location.href });
+  else navigator.clipboard.writeText(window.location.href).then(() => showToast('Link copied!'));
+}
+
+/* ═══════════════════════════════════════════════
+   FILTER CHIPS + SEARCH + SORT
+═══════════════════════════════════════════════ */
+document.querySelectorAll('.chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    activeFilter = btn.dataset.cat;
+    render();
+  });
+});
+document.getElementById('searchInput').addEventListener('input', render);
+document.getElementById('sortSel').addEventListener('change', render);
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+let _tt;
+function showToast(msg) {
+  document.querySelectorAll('.toast').forEach(el => el.remove());
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.body.appendChild(el);
+  clearTimeout(_tt); _tt = setTimeout(() => el.remove(), 3000);
+}
+
+/* ═══════════════════════════════════════════════
+   INIT  –  load from Supabase
+═══════════════════════════════════════════════ */
+async function init() {
+  // Config check
+  if (!SUPABASE_URL || SUPABASE_URL.includes('YOUR_') ||
+      !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY.includes('YOUR_')) {
+    document.getElementById('connBanner').classList.add('show');
+    document.getElementById('skeleton').style.display = 'none';
+    document.getElementById('jobsGrid').style.display = 'grid';
+    document.getElementById('jobsGrid').innerHTML = `<div class="empty"><div class="empty-ico">⚙️</div><h3>Setup Required</h3><p>Open <strong>config.js</strong> and fill in your Supabase URL and anon key.</p></div>`;
+    return;
+  }
+
+  try {
+    allJobs = await API.fetchJobs();
+    render();
+  } catch(err) {
+    console.error('Supabase error:', err);
+    document.getElementById('connBanner').classList.add('show');
+    document.getElementById('skeleton').style.display = 'none';
+    document.getElementById('jobsGrid').style.display = 'grid';
+    document.getElementById('jobsGrid').innerHTML = `<div class="empty"><div class="empty-ico">📡</div><h3>Connection Error</h3><p>Could not reach the database. Check your config.js settings and try refreshing.</p></div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
